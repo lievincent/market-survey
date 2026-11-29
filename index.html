@@ -46,17 +46,6 @@ button:disabled{opacity:.5}
 </style>
 </head>
 <body>
-<div class="wrap" id="login">
-  <h1>NEXT</h1>
-  <p class="sub">MARKET SURVEY</p>
-  <div class="card">
-    <label class="l" for="p">Password</label>
-    <input type="password" id="p" autocomplete="current-password">
-    <p class="err" id="err"></p>
-    <button id="go" style="width:100%">Masuk</button>
-  </div>
-</div>
-
 <div class="wrap" id="app" style="display:none">
   <h1>NEXT</h1>
   <p class="sub">MARKET SURVEY</p>
@@ -89,7 +78,6 @@ button:disabled{opacity:.5}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-var HASH="313ce7d71787960e3bb5f8258c173ae466b4e08e1e7d24b9c7a5ba81c9a02d96";
 var YT=[["Ya"],["Tidak"]].map(function(x){return x[0]});
 var S=[
 {t:"1",q:"Menurut {N}, penyakit paling berbahaya di Indonesia saat ini adalah......",f:[
@@ -211,25 +199,13 @@ async function pdf(){
   rows().forEach(function(r){if(!r[1])return;line(r[0],1,10);line(r[1],0,10);y+=4});
   try{await DL.save({filename:fname("pdf"),data:d.output("blob")});st("")}catch(e){if(!(e&&e.code==="declined"))st("Gagal membuat PDF.")}
 }
-async function sha(s){
-  var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
-  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
-}
-function open_(){$("login").style.display="none";$("app").style.display="block";render();$("tgl").value=new Date().toISOString().slice(0,10);
+function open_(){$("app").style.display="block";render();$("tgl").value=new Date().toISOString().slice(0,10);
   $("canas").addEventListener("input",function(){var v=$("canas").value.trim()||"Canas";document.querySelectorAll(".cn").forEach(function(e){e.textContent=v})});
   $("exp").onclick=function(){save("csv")};$("pdf").onclick=pdf;$("cp").onclick=copyTxt;$("wa").onclick=toChat;
   $("rst").onclick=function(){if(confirm("Kosongkan semua jawaban?")){ALL=ALL.slice(0,2);$("canas").value="";$("sm").textContent="Belum ada rangkuman.";render();$("csv").style.display="none"}};
   if(window.claude&&claude.use){claude.use("downloads").then(function(d){DL=d}).catch(function(){})}
 }
-async function login(){
-  var ok=false;
-  try{ok=(await sha($("p").value))===HASH}catch(e){}
-  if(ok){try{sessionStorage.setItem("bg_ok","1")}catch(e){}open_()}
-  else $("err").textContent="Password salah.";
-}
-$("go").onclick=login;
-$("p").addEventListener("keydown",function(e){if(e.key==="Enter")login()});
-try{if(sessionStorage.getItem("bg_ok")==="1")open_()}catch(e){}
+open_();
 </script>
 </body>
 </html>
