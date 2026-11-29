@@ -66,10 +66,10 @@ button:disabled{opacity:.5}
   </div>
   <div id="qs"></div>
   <div class="bar">
-    <button id="pdf">Export PDF</button>
+    <button id="pdf">Bagikan PDF</button>
     <button class="g" id="cp">Copy hasil</button>
     <button class="g" id="wa">Kirim ke chat</button>
-    <button class="g" id="exp">Export CSV</button>
+    <button class="g" id="exp">Bagikan CSV</button>
     <button class="g" id="rst">Isi baru</button>
     <p class="hint" id="st" style="width:100%;margin:0"></p>
   </div>
@@ -170,11 +170,20 @@ function fname(ext){
   return "NEXT_Market_Survey_"+n+"_"+($("tgl").value||new Date().toISOString().slice(0,10))+"."+ext;
 }
 var DL=null;
+async function deliver(blob,name,mime){
+  var f=null;try{f=new File([blob],name,{type:mime})}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:name});st("");return true}catch(e){if(e&&e.name==="AbortError")return true}
+  }
+  if(DL){try{await DL.save({filename:name,data:blob});st("");return true}catch(e){if(e&&e.code==="declined")return true}}
+  return false;
+}
 async function save(ext){
-  var data=ext==="csv"?csv():JSON.stringify(Object.fromEntries(rows()),null,2);
-  if(DL){try{await DL.save({filename:fname(ext),data:new Blob([data],{type:"text/plain"})});return}catch(e){if(e&&e.code==="declined")return}}
+  var data=csv();
+  if(await deliver(new Blob([data],{type:"text/csv"}),fname("csv"),"text/csv"))return;
   var t=$("csv");t.style.display="block";t.value=data;t.select();
   try{document.execCommand("copy")}catch(e){}
+  st("Berbagi file belum tersedia di sini. Isi CSV ditampilkan di bawah dan sudah disalin.");
 }
 function st(m){$("st").textContent=m}
 function txt(){return "*NEXT MARKET SURVEY*\n"+rows().filter(function(r){return r[1]}).map(function(r){return r[0]+": "+r[1]}).join("\n")}
@@ -185,19 +194,23 @@ async function copyTxt(){
   try{ok=document.execCommand("copy")}catch(e){}
   st(ok?"Teks disalin.":"Tekan lama pada teks di bawah lalu pilih Copy.");return ok;
 }
-function toChat(){
+function chatFallback(){
   var t=txt(),w=null;
   if(t.length<=1500){try{w=window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}catch(e){}}
   copyTxt().then(function(){if(!w)st("Teks sudah disalin. Buka chat lalu tempel.")});
 }
+function toChat(){
+  if(navigator.share){navigator.share({text:txt()}).catch(function(e){if(!e||e.name!=="AbortError")chatFallback()});return}
+  chatFallback();
+}
 async function pdf(){
   if(!window.jspdf){st("PDF belum bisa dibuat di browser ini.");return}
-  if(!DL){st("Download file belum tersedia di tampilan ini. Pakai Copy hasil.");return}
   var d=new jspdf.jsPDF({unit:"pt",format:"a4"}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),m=40,y=m;
   function line(t,b,sz){d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.splitTextToSize(String(t),W-2*m).forEach(function(l){if(y>H-m){d.addPage();y=m}d.text(l,m,y);y+=sz+4})}
   line("NEXT MARKET SURVEY",1,16);y+=6;
   rows().forEach(function(r){if(!r[1])return;line(r[0],1,10);line(r[1],0,10);y+=4});
-  try{await DL.save({filename:fname("pdf"),data:d.output("blob")});st("")}catch(e){if(!(e&&e.code==="declined"))st("Gagal membuat PDF.")}
+  if(await deliver(d.output("blob"),fname("pdf"),"application/pdf"))return;
+  try{d.save(fname("pdf"));st("Berbagi file belum tersedia di sini. Mencoba mengunduh langsung; kalau tidak muncul, pakai Copy hasil atau buka lewat aplikasi Claude.")}catch(e){st("Berbagi file tidak tersedia di sini. Pakai Copy hasil.")}
 }
 function open_(){$("app").style.display="block";render();$("tgl").value=new Date().toISOString().slice(0,10);
   $("canas").addEventListener("input",function(){var v=$("canas").value.trim()||"Canas";document.querySelectorAll(".cn").forEach(function(e){e.textContent=v})});
