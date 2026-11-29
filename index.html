@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXT Market Survey</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fb;--card:#fff;--tx:#14213d;--mu:#5b6578;--pr:#1d4ba3;--bd:#d9dfeb;--warn:#c4161c;--tip:#2f6b2f;--hl:#eaf0fc}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--card:#18203a;--tx:#e8ecf6;--mu:#9aa6bf;--pr:#6c9bff;--bd:#2b3556;--warn:#ff7b7f;--tip:#8fd18f;--hl:#1f2c52}}
+:root[data-theme="dark"]{--bg:#0f1524;--card:#18203a;--tx:#e8ecf6;--mu:#9aa6bf;--pr:#6c9bff;--bd:#2b3556;--warn:#ff7b7f;--tip:#8fd18f;--hl:#1f2c52}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:26px;letter-spacing:1px;color:var(--pr);margin:8px 0 0;text-align:center;font-weight:800}
+.sub{text-align:center;font-weight:700;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+.card h2{font-size:16px;margin:0 0 6px}
+.who{background:var(--hl);border-color:var(--pr)}
+.who h2{color:var(--pr);text-transform:uppercase;letter-spacing:.5px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fact{background:var(--card);border-radius:10px;padding:10px}
+.fact b{display:block;font-size:28px;color:var(--warn);line-height:1.1}
+.fact span{font-size:13px;color:var(--tx)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.opts label{border:1px solid var(--bd);border-radius:999px;padding:8px 14px;cursor:pointer;background:var(--bg)}
+.opts label:has(input:checked){background:var(--pr);color:#fff;border-color:var(--pr)}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+label.l{display:block;font-size:14px;color:var(--mu);margin:10px 0 2px}
+input[type=text],input[type=date],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:64px}
+.hint{color:var(--warn);font-size:14px;margin:2px 0}
+.tip{color:var(--tip);font-size:14px;font-weight:600;margin:6px 0}
+.sb{font-weight:700;margin:16px 0 0;padding-top:10px;border-top:1px dashed var(--bd)}
+button{font:inherit;border:0;border-radius:10px;padding:12px 18px;background:var(--pr);color:#fff;font-weight:700;cursor:pointer}
+button.g{background:transparent;color:var(--pr);border:1px solid var(--pr)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 32px}
+.err{color:var(--warn);font-size:14px;min-height:20px}
+#login{max-width:380px;margin:12vh auto 0}
+#csv{display:none;min-height:140px;font-family:ui-monospace,monospace;font-size:12px}
+.cn{font-style:italic;color:var(--tip)}
+.sm{white-space:pre-wrap;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:15px}
+button.rec{background:var(--warn)}
+button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<div class="wrap" id="login">
+  <h1>NEXT</h1>
+  <p class="sub">MARKET SURVEY</p>
+  <div class="card">
+    <label class="l" for="p">Password</label>
+    <input type="password" id="p" autocomplete="current-password">
+    <p class="err" id="err"></p>
+    <button id="go" style="width:100%">Masuk</button>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <h1>NEXT</h1>
+  <p class="sub">MARKET SURVEY</p>
+  <div class="card">
+    <label class="l" for="canas">Nama Canas</label>
+    <input type="text" id="canas" placeholder="Nama calon nasabah">
+    <label class="l" for="tgl">Tanggal survey</label>
+    <input type="date" id="tgl">
+  </div>
+  <div class="card who">
+    <h2>Fakta WHO</h2>
+    <div class="fg">
+      <div class="fact"><b>7 dari 10</b><span>Orang berisiko terserang penyakit kritis (data WHO)</span></div>
+      <div class="fact"><b>90%</b><span>Orang Indonesia terkena penyakit kritis sebelum meninggal dunia, 10% karena sebab lain</span></div>
+      <div class="fact"><b>67%</b><span>Orang meninggal karena serangan jantung</span></div>
+      <div class="fact"><b>90%</b><span>Orang tidak siap menanggung biaya medis akibat penyakit kritis</span></div>
+    </div>
+  </div>
+  <div id="qs"></div>
+  <div class="bar">
+    <button id="pdf">Export PDF</button>
+    <button class="g" id="cp">Copy hasil</button>
+    <button class="g" id="wa">Kirim ke chat</button>
+    <button class="g" id="exp">Export CSV</button>
+    <button class="g" id="rst">Isi baru</button>
+    <p class="hint" id="st" style="width:100%;margin:0"></p>
+  </div>
+  <textarea id="csv" readonly></textarea>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+var HASH="313ce7d71787960e3bb5f8258c173ae466b4e08e1e7d24b9c7a5ba81c9a02d96";
+var YT=[["Ya"],["Tidak"]].map(function(x){return x[0]});
+var S=[
+{t:"1",q:"Menurut {N}, penyakit paling berbahaya di Indonesia saat ini adalah......",f:[
+ {id:"q1",l:"1. Penyakit paling berbahaya",o:["Jantung","Kanker","Stroke","Lainnya"]},
+ {id:"q1x",l:"Jika lainnya, sebutkan"},
+ {id:"q1y",l:"Mengapa menurut {N} {P} paling berbahaya?",a:1}],
+ h:["Apakah memiliki pengalaman pribadi? Saudara terdekat? Orang di sekitar? Yang pernah terdiagnosa {P}?","Berapa usia pada saat terkena/terdiagnosa?","Bagaimana kondisinya saat ini? Sudah sembuh atau sedang dalam pemulihan?","Berapa biaya berobatnya?"],
+ g:"Gali lebih detail apabila yang terkena orang/saudara terdekat: berapa biaya pengobatannya, gali terus ceritanya hingga mendapatkan cerita yang menyentuh."},
+{t:"2",q:"Setujukah {N} bahwa semakin hari semakin banyak orang yang menderita {P}?",f:[
+ {id:"q2",l:"2. Jawaban",o:YT},
+ {id:"q2y",l:"Mengapa semakin banyak yang menderita {P}?",a:1}],
+ h:["Apakah karena pola makan? Makan masakan rumah, Gofood, atau jajan di PKL?","Apakah karena kurang olahraga? Seberapa rutin? Olahraga apa?","Apakah karena stress? Tekanan pekerjaan? Berkendara?"]},
+{t:"3",q:"Perkiraan saja, berapa biaya pengobatan untuk {P}?",f:[{id:"q3",l:"3. Jawaban",o:["< 500 Juta","500 Juta - 1 Miliar","> 1 Miliar"]}],
+ r:["Berapapun jawabannya, respon: Mahal ya Pak/Bu..., Besar sekali ya Pak/Bu..."]},
+{t:"4",q:"Jika ada yang menderita {P}, apakah mereka juga akan menderita secara keuangan?",f:[
+ {id:"q4",l:"4. Jawaban",o:YT},
+ {id:"q4y",l:"Jika Tidak, alasannya apa?",a:1}],
+ r:["Jika jawab Ya, respon: Pasti ya...","Jika jawab Tidak, tanyakan alasannya apa?"]},
+{t:"5",q:"Jika TABUNGAN yang dimiliki TERNYATA tidak cukup, UMUMNYA jalan keluar yang diambil adalah:",f:[
+ {id:"q5",l:"5. Jawaban (bisa pilih lebih dari satu)",m:1,o:["Jual Aset/Harta","Pinjam Uang","Minta Sumbangan"]}],
+ hd:["Jual Aset/Harta","Pinjam Uang","Minta Sumbangan"],
+ h:["Jual Aset/Harta: dapat dijual dalam jangka waktu cepat? Jika iya, biasanya harus jual murah/rugi (rela?)","Pinjam Uang: pinjam siapa? Berapa yang dapat dipinjamkan? 1 / 2 / 5 / 10 / 20 / 50 / 100 Juta? Kapan dikembalikan?","Minta Sumbangan: berapa lama terkumpulnya? Apakah ada yang mau menyumbang jika tahu kita masih memiliki aset (rumah, apartment, mobil, dll)?"],
+ g:"Beri kesadaran: jika menghadapi Risiko Kehidupan dan butuh uang dalam jumlah besar, semua opsi di atas membutuhkan waktu, dan biaya pengobatan tidak dapat dicicil."},
+{t:"6",q:"Penghasilan dan prioritas menabung",f:[
+ {id:"q6a",l:"6a. Setujukah {N} bahwa selain untuk biaya hidup, penghasilan kita SEKARANG harus disisihkan untuk masa depan?",o:YT,n:"STOP dulu, dengarkan jawabannya apa."},
+ {id:"q6b",l:"6b. Kalau kondisi sekarang, prioritas menabung sekarang ke mana? (bisa pilih lebih dari satu)",m:1,o:["Dana Pendidikan Anak","Dana Pensiun","Warisan","Dana Darurat","Lainnya"]},
+ {id:"q6bx",l:"Jika lainnya, sebutkan"}]},
+{t:"7",q:"Menurut opini {N}, secara umum:",f:[
+ {s:"A. Bank Terbaik di Indonesia"},{id:"q7a",l:"Bank"},{id:"q7a1",l:"Apakah {N} nasabah bank tersebut?",o:YT},{id:"q7a2",l:"Apakah {N} menggunakan fasilitas seperti M-banking?",o:YT},
+ {s:"B. Kartu Kredit Terbaik di Indonesia"},{id:"q7b",l:"Kartu kredit"},{id:"q7b1",l:"Apakah {N} pemegang kartu kredit?",o:YT},
+ {s:"C. Investasi Terbaik di Indonesia"},{id:"q7c",l:"Investasi (bisa pilih lebih dari satu)",m:1,o:["Saham","Emas","Properti","Deposito"],t:"Tujuan: menanyakan profil nasabah, apakah termasuk kategori High Risk / Medium / Low Risk. Tujuan: membuat ilustrasi yang tepat sesuai profil nasabah."},
+ {s:"D. Asuransi Terbaik di Indonesia"},{id:"q7d",l:"Perusahaan apa?"},{id:"q7d1",l:"Apakah {N} nasabah perusahaan tersebut?",o:YT},{id:"q7d2",l:"Sejak kapan jadi nasabah?"},{id:"q7d3",l:"Sendiri / satu keluarga?",o:["Sendiri","Satu Keluarga"]},{id:"q7d4",l:"Ambil dari",o:["Agent","Bank"]},{id:"q7d5",l:"Produk apa yang diambil?"},{id:"q7d6",l:"Premi?"},{id:"q7d7",l:"Apakah memiliki kartu kesehatan?",o:YT},{id:"q7d8",l:"Apakah sudah On Bill?",o:YT},{id:"q7d9",l:"Pernah mendengar ada produk asuransi yang memberikan uang tunai kepada nasabah sebagai pengganti biaya hidup?",o:YT},
+ {s:"E. Tempat Beramal/Sedekah Terbaik di Indonesia"},{id:"q7e",l:"Tempat beramal"},{id:"q7e1",l:"Mengapa?"}]},
+{t:"8",q:"KALAU ADA satu rekening yang bisa membantu kita mempersiapkan: {B}, apabila nasabahnya terkena Sakit Kritis {D}, diberikan dana tunai RATUSAN JUTA bahkan MILIARAN RUPIAH, DAN ketika RAWAT INAP Rumah Sakit, rekening ini akan MENANGGUNG biayanya dengan limit miliaran rupiah per tahun. Menurut {N} rekening ini:",f:[{id:"q8",l:"8. Jawaban",o:["Bagus","Bagus Sekali"]}]},
+{t:"Data Nasabah",q:"",f:[
+ {id:"dn",l:"Nama lengkap (sesuai KTP)"},{id:"dk",l:"Pekerjaan"},{id:"dl",l:"Tanggal lahir",d:1},{id:"dm",l:"Merokok",o:YT},
+ {id:"dt",l:"Tinggi (cm)"},{id:"db",l:"Berat badan (kg)"},
+ {id:"dh",l:"Biaya hidup per bulan",o:["< 10 Juta","10 - 25 Juta","25 - 50 Juta","> 50 Juta"]},{id:"ds",l:"Rencana setoran (Rp)"},
+ {s:"Anggota Keluarga 1"},{id:"f1n",l:"Nama"},{id:"f1k",l:"Pekerjaan"},{id:"f1l",l:"Tanggal lahir",d:1},{id:"f1m",l:"Merokok",o:YT},
+ {s:"Anggota Keluarga 2"},{id:"f2n",l:"Nama"},{id:"f2k",l:"Pekerjaan"},{id:"f2l",l:"Tanggal lahir",d:1},{id:"f2m",l:"Merokok",o:YT},
+ {s:"Anggota Keluarga 3"},{id:"f3n",l:"Nama"},{id:"f3k",l:"Pekerjaan"},{id:"f3l",l:"Tanggal lahir",d:1},{id:"f3m",l:"Merokok",o:YT},
+ {s:"Anggota Keluarga 4"},{id:"f4n",l:"Nama"},{id:"f4k",l:"Pekerjaan"},{id:"f4l",l:"Tanggal lahir",d:1},{id:"f4m",l:"Merokok",o:YT}]}
+];
+var $=function(i){return document.getElementById(i)};
+function DV(){var c=document.querySelector('input[name="q1"]:checked'),v=c?c.value:"";if(v==="Lainnya"){var x=document.getElementById("q1x");v=x&&x.value.trim()?x.value.trim():"Lainnya"}return v}
+function PN(){var v=DV();return v?"penyakit "+v:"penyakit tersebut"}
+function DN(){var v=DV();return v?"(seperti "+v+")":"(seperti jawaban nomor 1)"}
+function BN(){var a=[];document.querySelectorAll('input[name="q6b"]:checked').forEach(function(c){var v=c.value;if(v==="Lainnya"){var x=document.getElementById("q6bx");v=x&&x.value.trim()?x.value.trim():"Lainnya"}a.push(v)});return a.length?a.join(" / "):"(sebut salah satu: Dana Pensiun, Dana Pendidikan Anak, Dana Darurat)"}
+function upd(){[["pn",PN],["dn",DN],["bn",BN]].forEach(function(z){var t=z[1]();document.querySelectorAll("."+z[0]).forEach(function(e){e.textContent=t})})}
+var N=function(s){return s.replace(/\{N\}/g,'<span class="cn">Canas</span>').replace(/\{P\}/g,function(){return '<span class="pn">'+PN()+'</span>'}).replace(/\{D\}/g,function(){return '<span class="dn">'+DN()+'</span>'}).replace(/\{B\}/g,function(){return '<span class="bn">'+BN()+'</span>'})};
+var ALL=[{id:"canas",l:"Nama Canas"},{id:"tgl",l:"Tanggal survey"}];
+function render(){
+  var h="";
+  S.forEach(function(s){
+    h+='<div class="card"><h2>'+(s.q?"Pertanyaan "+s.t:s.t)+'</h2>'+(s.q?'<div>'+N(s.q)+'</div>':'');
+    (s.r||[]).forEach(function(x){h+='<div class="hint">• '+x+'</div>'});
+    s.f.forEach(function(f){
+      if(f.s){h+='<div class="sb">'+f.s+'</div>';return}
+      ALL.push(f);
+      h+='<label class="l">'+N(f.l)+'</label>';
+      if(f.o){h+='<div class="opts">'+f.o.map(function(o){return '<label><input type="'+(f.m?"checkbox":"radio")+'" name="'+f.id+'" value="'+o+'">'+o+'</label>'}).join("")+'</div>'}
+      else if(f.a)h+='<textarea id="'+f.id+'"></textarea>';
+      else h+='<input type="'+(f.d?"date":"text")+'" id="'+f.id+'">';
+      if(f.n)h+='<div class="hint">• '+f.n+'</div>';
+      if(f.t)h+='<div class="tip">'+f.t+'</div>';
+    });
+    (s.h||[]).forEach(function(x,i){var hf={id:"q"+s.t+"h"+(i+1),l:s.t+"."+(i+1)+" "+x,a:1},d=s.hd&&s.hd[i];if(d)hf.dep={id:"q"+s.t,v:d};ALL.push(hf);h+='<div'+(d?' class="dep" data-d="'+hf.dep.id+'" data-v="'+d+'" style="display:none"':'')+'><label class="l" style="color:var(--warn);font-weight:600">'+N(hf.l)+'</label><textarea id="'+hf.id+'"></textarea></div>'});
+    if(s.g)h+='<div class="tip">'+s.g+'</div>';
+    if(s.q){var nf={id:"n"+s.t,l:"Notes Pertanyaan "+s.t,a:1};ALL.push(nf);h+='<label class="l">Notes</label><textarea id="'+nf.id+'" placeholder="Catatan untuk pertanyaan ini"></textarea>'}
+    h+='</div>';
+  });
+  $("qs").innerHTML=h;
+  $("qs").onchange=function(){document.querySelectorAll(".dep").forEach(function(e){e.style.display=document.querySelector('input[name="'+e.dataset.d+'"][value="'+e.dataset.v+'"]:checked')?"block":"none"});upd()};
+  $("qs").oninput=upd;
+}
+function val(f){
+  if(f.dep&&!document.querySelector('input[name="'+f.dep.id+'"][value="'+f.dep.v+'"]:checked'))return "";
+  if(f.o){if(f.m)return Array.prototype.map.call(document.querySelectorAll('input[name="'+f.id+'"]:checked'),function(x){return x.value}).join(", ");var c=document.querySelector('input[name="'+f.id+'"]:checked');return c?c.value:""}
+  return $(f.id).value.trim();
+}
+function rows(){var nm=document.getElementById("canas").value.trim()||"Canas";return ALL.map(function(f){return [f.l.replace(/\{N\}/g,nm).replace(/\{P\}/g,PN()),val(f)]})}
+function csv(){
+  var q=function(x){return '"'+String(x).replace(/"/g,'""')+'"'};
+  var H=ALL.map(function(f){var l=f.l.replace(/\{N\}/g,"Canas").replace(/\{P\}/g,"penyakit terpilih"),m=/^f(\d)[nklm]$/.exec(f.id);if(m)l="Keluarga "+m[1]+" - "+l;if(f.id==="q1x")l="1. "+l;if(f.id==="q6bx")l="6b. "+l;return l});
+  var V=rows().map(function(r){return r[1]});
+  return "\uFEFF"+[H,V].map(function(r){return r.map(q).join(",")}).join("\r\n");
+}
+function fname(ext){
+  var n=($("canas").value.trim()||"Canas").replace(/[^\w-]+/g,"_");
+  return "NEXT_Market_Survey_"+n+"_"+($("tgl").value||new Date().toISOString().slice(0,10))+"."+ext;
+}
+var DL=null;
+async function save(ext){
+  var data=ext==="csv"?csv():JSON.stringify(Object.fromEntries(rows()),null,2);
+  if(DL){try{await DL.save({filename:fname(ext),data:new Blob([data],{type:"text/plain"})});return}catch(e){if(e&&e.code==="declined")return}}
+  var t=$("csv");t.style.display="block";t.value=data;t.select();
+  try{document.execCommand("copy")}catch(e){}
+}
+function st(m){$("st").textContent=m}
+function txt(){return "*NEXT MARKET SURVEY*\n"+rows().filter(function(r){return r[1]}).map(function(r){return r[0]+": "+r[1]}).join("\n")}
+async function copyTxt(){
+  var t=txt();
+  try{await navigator.clipboard.writeText(t);st("Teks disalin.");return true}catch(e){}
+  var a=$("csv");a.style.display="block";a.value=t;a.select();var ok=false;
+  try{ok=document.execCommand("copy")}catch(e){}
+  st(ok?"Teks disalin.":"Tekan lama pada teks di bawah lalu pilih Copy.");return ok;
+}
+function toChat(){
+  var t=txt(),w=null;
+  if(t.length<=1500){try{w=window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}catch(e){}}
+  copyTxt().then(function(){if(!w)st("Teks sudah disalin. Buka chat lalu tempel.")});
+}
+async function pdf(){
+  if(!window.jspdf){st("PDF belum bisa dibuat di browser ini.");return}
+  if(!DL){st("Download file belum tersedia di tampilan ini. Pakai Copy hasil.");return}
+  var d=new jspdf.jsPDF({unit:"pt",format:"a4"}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),m=40,y=m;
+  function line(t,b,sz){d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.splitTextToSize(String(t),W-2*m).forEach(function(l){if(y>H-m){d.addPage();y=m}d.text(l,m,y);y+=sz+4})}
+  line("NEXT MARKET SURVEY",1,16);y+=6;
+  rows().forEach(function(r){if(!r[1])return;line(r[0],1,10);line(r[1],0,10);y+=4});
+  try{await DL.save({filename:fname("pdf"),data:d.output("blob")});st("")}catch(e){if(!(e&&e.code==="declined"))st("Gagal membuat PDF.")}
+}
+async function sha(s){
+  var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+}
+function open_(){$("login").style.display="none";$("app").style.display="block";render();$("tgl").value=new Date().toISOString().slice(0,10);
+  $("canas").addEventListener("input",function(){var v=$("canas").value.trim()||"Canas";document.querySelectorAll(".cn").forEach(function(e){e.textContent=v})});
+  $("exp").onclick=function(){save("csv")};$("pdf").onclick=pdf;$("cp").onclick=copyTxt;$("wa").onclick=toChat;
+  $("rst").onclick=function(){if(confirm("Kosongkan semua jawaban?")){ALL=ALL.slice(0,2);$("canas").value="";$("sm").textContent="Belum ada rangkuman.";render();$("csv").style.display="none"}};
+  if(window.claude&&claude.use){claude.use("downloads").then(function(d){DL=d}).catch(function(){})}
+}
+async function login(){
+  var ok=false;
+  try{ok=(await sha($("p").value))===HASH}catch(e){}
+  if(ok){try{sessionStorage.setItem("bg_ok","1")}catch(e){}open_()}
+  else $("err").textContent="Password salah.";
+}
+$("go").onclick=login;
+$("p").addEventListener("keydown",function(e){if(e.key==="Enter")login()});
+try{if(sessionStorage.getItem("bg_ok")==="1")open_()}catch(e){}
+</script>
+</body>
+</html>
